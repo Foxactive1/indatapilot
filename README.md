@@ -38,7 +38,8 @@ O InDataPilot foi pensado para rodar em **Termux (Android)** e Linux, sem servid
 - **Views nomeadas** persistidas no catálogo
 - **REPL interativo** (`indatapilot shell`)
 - **Estatísticas** (`stats`) e **rotação do catálogo** (`rotate`)
-- **Auditoria completa:** toda operação fica registrada no catálogo *append-only*\n- **Dashboard web local:** SQL Lab, métricas, explorador de tabelas e histórico de consultas (extra opcional)
+- **Auditoria completa:** toda operação fica registrada no catálogo *append-only*
+- **Dashboard web local:** SQL Lab, métricas, explorador de tabelas e histórico de consultas (extra opcional)
 
 ## 🚦 Status
 
@@ -86,18 +87,6 @@ indatapilot serve --port 9000
 A interface apresenta indicadores do workspace, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Para iniciar, crie um workspace e importe um arquivo pelo terminal.
 
 No Termux, acesse pelo navegador do próprio Android em `http://127.0.0.1:8765`.
-
-### Interface web local (desktop, Linux, macOS e Termux)
-
-A interface é opcional e executa localmente. Não habilite bind público sem adicionar autenticação e HTTPS.
-
-```bash
-pip install -e '.[web]'
-indatapilot serve                 # http://127.0.0.1:8765
-indatapilot serve --port 9000
-```
-
-O dashboard apresenta indicadores, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Crie o workspace e importe os dados pelo terminal. No Termux, acesse `http://127.0.0.1:8765` pelo navegador do Android.
 
 ### Linux / macOS
 
