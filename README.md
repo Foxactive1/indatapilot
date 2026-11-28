@@ -164,6 +164,16 @@ data/workspaces/vendas/
 | [`stats`](#stats) | Estatísticas do workspace |
 | [`rotate`](#rotate) | Rotaciona o catálogo |
 | [`catalog`](#catalog) | Despeja todos os eventos em JSON |
+| [`serve`](#serve) | Inicia o dashboard web local (extra `[web]`) |
+
+### `serve`
+
+```bash
+pip install -e '.[web]'
+indatapilot serve
+```
+
+Inicia o dashboard local em `http://127.0.0.1:8765`. Veja [Interface web local](#interface-web-local-desktop-linux-macos-e-termux) para detalhes.
 
 ### `init`
 
