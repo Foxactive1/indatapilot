@@ -38,7 +38,7 @@ O InDataPilot foi pensado para rodar em **Termux (Android)** e Linux, sem servid
 - **Views nomeadas** persistidas no catálogo
 - **REPL interativo** (`indatapilot shell`)
 - **Estatísticas** (`stats`) e **rotação do catálogo** (`rotate`)
-- **Auditoria completa:** toda operação fica registrada no catálogo
+- **Auditoria completa:** toda operação fica registrada no catálogo *append-only*\n- **Dashboard web local:** SQL Lab, métricas, explorador de tabelas e histórico de consultas (extra opcional)
 
 ## 🚦 Status
 
@@ -47,7 +47,6 @@ O InDataPilot foi pensado para rodar em **Termux (Android)** e Linux, sem servid
 O que **não existe**, por design (veja [Limitações](#-limitações)):
 
 - Escrita via SQL (`INSERT`, `UPDATE`, `DELETE` são bloqueados)
-- Autenticação / multi-tenant além de diretórios
 - Autenticação / acesso remoto seguro (a interface web local não oferece login)
 - Concorrência de escrita além de `flock` entre processos
 
@@ -347,7 +346,6 @@ src/indatapilot/
 ├── workspace.py       # Workspace (SQLite, locks, meta)
 ├── catalog.py         # Catalog (append-only, rotate, tables/views)
 ├── executor.py        # execute, export_query, validação, LIMIT
-├── web.py             # Dashboard web local (extra [web])
 ├── web.py             # Dashboard web local (extra [web])
 ├── shell.py           # REPL
 ├── cli.py             # comandos Typer
