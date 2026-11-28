@@ -3,6 +3,19 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Unreleased]
+
+### Security
+- Adicionado authorizer do SQLite para aplicar a política read-only na camada
+  do banco: bloqueia DML/DDL, ATTACH/DETACH, PRAGMA, transações e funções
+  perigosas (load_extension, readfile, writefile).
+- Aplicado o authorizer tanto em consultas quanto em exportações; a política é
+  removida em bloco finally para não interferir em importações/manutenção.
+- execute rejeita limites fora de 1–100000 e timeouts não positivos;
+  export_query rejeita limites negativos e timeouts não positivos.
+- Adicionados testes de regressão para funções SQLite bloqueadas, CTEs de
+  leitura e limites inválidos.
+
 ## [0.2.0] — 2026-11-23
 
 ### Added
