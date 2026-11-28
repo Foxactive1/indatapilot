@@ -9,6 +9,7 @@ import time
 import uuid
 
 from .sqlutil import strip_literals
+from .sqlguard import readonly_connection
 from .workspace import Workspace
 
 FORBIDDEN = (
@@ -75,6 +76,19 @@ def execute(ws, sql, *, limit=DEFAULT_LIMIT, timeout_s=DEFAULT_TIMEOUT_S):
         return QueryResult(sql=sql, original_sql=sql, rows=0,
                            latency_ms=latency, status="rejected", error=err)
 
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100_000:
+        err = "limit deve estar entre 1 e 100000"
+        latency = int((time.time() - started) * 1000)
+        _log(ws, run_id, sql, sql, 0, "rejected", err, latency)
+        return QueryResult(sql=sql, original_sql=sql, rows=0,
+                           latency_ms=latency, status="rejected", error=err)
+    if timeout_s <= 0:
+        err = "timeout deve ser maior que zero"
+        latency = int((time.time() - started) * 1000)
+        _log(ws, run_id, sql, sql, 0, "rejected", err, latency)
+        return QueryResult(sql=sql, original_sql=sql, rows=0,
+                           latency_ms=latency, status="rejected", error=err)
+
     safe_sql = _enforce_limit(sql, limit)
     columns: list[str] = []
     data: list[dict] = []
@@ -86,9 +100,10 @@ def execute(ws, sql, *, limit=DEFAULT_LIMIT, timeout_s=DEFAULT_TIMEOUT_S):
         timer.daemon = True
         timer.start()
         try:
-            cur = ws.db.execute(safe_sql)
-            columns = [d[0] for d in cur.description] if cur.description else []
-            data = [dict(row) for row in cur.fetchall()] if columns else []
+            with readonly_connection(ws.db):
+                cur = ws.db.execute(safe_sql)
+                columns = [d[0] for d in cur.description] if cur.description else []
+                data = [dict(row) for row in cur.fetchall()] if columns else []
         except Exception as e:
             status, error = "error", str(e)[:500]
         finally:
@@ -112,6 +127,10 @@ def export_query(ws, sql, output, *, limit=DEFAULT_EXPORT_LIMIT, timeout_s=300):
     if ext not in (".csv", ".jsonl", ".json", ".parquet", ".pq"):
         raise ValueError(f"formato de saída não suportado: {ext}")
 
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 0:
+        raise ValueError("limit deve ser zero (sem cap) ou um inteiro positivo")
+    if timeout_s <= 0:
+        raise ValueError("timeout deve ser maior que zero")
     safe_sql = _enforce_limit(sql, limit) if limit > 0 else sql.strip().rstrip(";")
     run_id = str(uuid.uuid4())
     started = time.time()
@@ -124,10 +143,11 @@ def export_query(ws, sql, output, *, limit=DEFAULT_EXPORT_LIMIT, timeout_s=300):
         timer.daemon = True
         timer.start()
         try:
-            written = _stream_to(
-                ws.db, safe_sql, output, ext,
-                metadata={"indatapilot_sql": sql, "indatapilot_run_id": run_id},
-            )
+            with readonly_connection(ws.db):
+                written = _stream_to(
+                    ws.db, safe_sql, output, ext,
+                    metadata={"indatapilot_sql": sql, "indatapilot_run_id": run_id},
+                )
         except Exception as e:
             status, error = "error", str(e)[:500]
         finally:
