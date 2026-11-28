@@ -6,7 +6,7 @@
 
 Importe planilhas, consulte com SQL, exporte em CSV/Parquet/JSON — tudo versionado em um catálogo *append-only* auditável.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
+![versão](https://img.shields.io/badge/vers%C3%A3o-0.3.0-blue)
 ![testes](https://img.shields.io/badge/testes-45%20passando-brightgreen)
 ![plataformas](https://img.shields.io/badge/plataformas-Termux%20%7C%20Linux%20%7C%20macOS-lightgrey)
 ![motor](https://img.shields.io/badge/motor-SQLite-003B57)
@@ -48,7 +48,7 @@ O que **não existe**, por design (veja [Limitações](#-limitações)):
 
 - Escrita via SQL (`INSERT`, `UPDATE`, `DELETE` são bloqueados)
 - Autenticação / multi-tenant além de diretórios
-- Servidor HTTP / UI web
+- Autenticação / acesso remoto seguro (a interface web local não oferece login)
 - Concorrência de escrita além de `flock` entre processos
 
 ---
@@ -74,7 +74,7 @@ pip install -e ".[dev]"
 
 > 💡 Se o Python do Termux não exportar símbolos que extensões C esperam, use `./run.sh` em vez de `python` — ele ajusta o `LD_PRELOAD` da libpython.
 
-### Linux / macOS
+### Interface web local (desktop, Linux, macOS e Termux)\n\nA interface é opcional e executa localmente. Não habilite bind público sem adicionar autenticação e HTTPS.\n\n```bash\npip install -e '.[web]'\nindatapilot serve                 # http://127.0.0.1:8765\nindatapilot serve --port 9000\n```\n\nA interface apresenta indicadores do workspace, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Para iniciar, crie um workspace e importe um arquivo pelo terminal.\n\nNo Termux, acesse pelo navegador do próprio Android em `http://127.0.0.1:8765`.\n\n### Linux / macOS
 
 ```bash
 python -m venv .venv
@@ -321,7 +321,7 @@ src/indatapilot/
 ├── workspace.py       # Workspace (SQLite, locks, meta)
 ├── catalog.py         # Catalog (append-only, rotate, tables/views)
 ├── executor.py        # execute, export_query, validação, LIMIT
-├── shell.py           # REPL
+├── web.py             # Dashboard web local (extra [web])\n├── shell.py           # REPL
 ├── cli.py             # comandos Typer
 ├── sqlutil.py         # quote_identifier, sanitize_table_name, strip_literals
 └── importers/
@@ -335,7 +335,7 @@ src/indatapilot/
 |---|---|
 | v0.3 | `import_url` (HTTP direto via fsspec) |
 | v0.3 | `import_sqlite` (consolidar outros bancos) |
-| v0.4 | `serve` (FastAPI + HTMX, UI web) |
+| v0.3 | `serve` (FastAPI + interface web local) |
 | quando doer | validação via `sqlglot` |
 | quando doer | query em subprocesso com `SIGKILL` |
 
