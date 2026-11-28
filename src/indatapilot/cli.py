@@ -313,3 +313,19 @@ def rotate(
         console.print(
             f"[dim]Catálogo abaixo do limite ({max_mb} MB); nada a fazer[/dim]"
         )
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", "--host", help="Endereço de bind."),
+    port: int = typer.Option(8765, "--port", min=1, max=65535),
+    workspaces: Path = typer.Option(WORKSPACES_ROOT, "--workspaces", help="Diretório dos workspaces."),
+):
+    """Inicia a interface web local (instale o extra [web])."""
+    try:
+        import uvicorn
+        from .web import create_app
+    except ImportError:
+        _abort("Interface web indisponível. Instale com: pip install -e '.[web]'")
+    console.print(f"[green]InDataPilot disponível em http://{host}:{port}[/green]")
+    uvicorn.run(create_app(workspaces), host=host, port=port)
