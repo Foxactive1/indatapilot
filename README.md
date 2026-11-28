@@ -33,7 +33,7 @@ O InDataPilot foi pensado para rodar em **Termux (Android)** e Linux, sem servid
 ## ✨ Funcionalidades
 
 - **Import:** CSV, JSON, JSONL, XLSX e Parquet
-- **Query segura:** apenas `SELECT`/`WITH`, `LIMIT` automático e timeout
+- **Query segura:** apenas `SELECT`/`WITH`, `LIMIT` automático, timeout e autorização read-only aplicada pelo SQLite
 - **Export em streaming:** CSV, JSONL, JSON e Parquet
 - **Views nomeadas** persistidas no catálogo
 - **REPL interativo** (`indatapilot shell`)
@@ -179,7 +179,8 @@ Executa `SELECT`/`WITH`. Limite padrão: **1000 linhas** (ajuste com `--limit`).
 
 Toda query passa por:
 
-- validação (só `SELECT`/`WITH`; `INSERT`, `DROP`, `PRAGMA` etc. são rejeitados)
+- validação inicial (só `SELECT`/`WITH`; `INSERT`, `DROP`, `PRAGMA` etc. são rejeitados)
+- autorização no SQLite (`set_authorizer`), bloqueando DML/DDL, `ATTACH`/`DETACH`, transações, `PRAGMA` e funções perigosas (`load_extension`, `readfile`, `writefile`), inclusive quando a validação textual não identifica a operação
 - `LIMIT` externo forçado (mesmo que a SQL tenha `LIMIT` interno em subquery)
 - timeout de 30 s
 - registro no catálogo (status, latência, linhas)
@@ -297,7 +298,7 @@ Despeja todos os eventos do catálogo (incluindo os rotacionados) em JSON. Útil
 Conscientes e documentadas — não são bugs:
 
 - **Sem escrita via SQL.** `INSERT`/`UPDATE`/`DELETE`/DDL são bloqueados. Para modificar dados, reimporte o arquivo (`--table` com o mesmo nome substitui).
-- **Validação heurística.** Usa `strip_literals` + regex, não um parser SQL. Falsos positivos são possíveis — por favor, reporte! A migração para `sqlglot` está no roadmap.
+- **Validação lexical heurística.** Usa `strip_literals` + regex para mensagens antecipadas, mas a política efetiva de somente leitura é aplicada pelo authorizer do SQLite. Falsos positivos lexicais ainda são possíveis; `sqlglot` permanece no roadmap.
 - **Timeout advisory.** `Connection.interrupt` não aborta imediatamente scans patológicos em C. Alternativa futura: subprocesso com `SIGKILL`.
 - **`write_lock` é no-op no Windows** (sem `fcntl`).
 - **Sem autenticação.** O isolamento entre workspaces é por diretório em `data/workspaces/`.
