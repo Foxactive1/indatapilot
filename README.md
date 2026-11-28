@@ -74,7 +74,33 @@ pip install -e ".[dev]"
 
 > 💡 Se o Python do Termux não exportar símbolos que extensões C esperam, use `./run.sh` em vez de `python` — ele ajusta o `LD_PRELOAD` da libpython.
 
-### Interface web local (desktop, Linux, macOS e Termux)\n\nA interface é opcional e executa localmente. Não habilite bind público sem adicionar autenticação e HTTPS.\n\n```bash\npip install -e '.[web]'\nindatapilot serve                 # http://127.0.0.1:8765\nindatapilot serve --port 9000\n```\n\nA interface apresenta indicadores do workspace, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Para iniciar, crie um workspace e importe um arquivo pelo terminal.\n\nNo Termux, acesse pelo navegador do próprio Android em `http://127.0.0.1:8765`.\n\n### Interface web local (desktop, Linux, macOS e Termux)\n\nA interface é opcional e executa localmente. Não habilite bind público sem adicionar autenticação e HTTPS.\n\n```bash\npip install -e '.[web]'\nindatapilot serve                 # http://127.0.0.1:8765\nindatapilot serve --port 9000\n```\n\nO dashboard apresenta indicadores, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Crie o workspace e importe os dados pelo terminal. No Termux, acesse `http://127.0.0.1:8765` pelo navegador do Android.\n\n### Linux / macOS
+### Interface web local (desktop, Linux, macOS e Termux)
+
+A interface é opcional e executa localmente. Não habilite bind público sem adicionar autenticação e HTTPS.
+
+```bash
+pip install -e '.[web]'
+indatapilot serve                 # http://127.0.0.1:8765
+indatapilot serve --port 9000
+```
+
+A interface apresenta indicadores do workspace, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Para iniciar, crie um workspace e importe um arquivo pelo terminal.
+
+No Termux, acesse pelo navegador do próprio Android em `http://127.0.0.1:8765`.
+
+### Interface web local (desktop, Linux, macOS e Termux)
+
+A interface é opcional e executa localmente. Não habilite bind público sem adicionar autenticação e HTTPS.
+
+```bash
+pip install -e '.[web]'
+indatapilot serve                 # http://127.0.0.1:8765
+indatapilot serve --port 9000
+```
+
+O dashboard apresenta indicadores, tabelas/colunas, histórico e SQL Lab. As consultas usam o mesmo executor read-only e o authorizer SQLite da CLI. Crie o workspace e importe os dados pelo terminal. No Termux, acesse `http://127.0.0.1:8765` pelo navegador do Android.
+
+### Linux / macOS
 
 ```bash
 python -m venv .venv
@@ -321,7 +347,9 @@ src/indatapilot/
 ├── workspace.py       # Workspace (SQLite, locks, meta)
 ├── catalog.py         # Catalog (append-only, rotate, tables/views)
 ├── executor.py        # execute, export_query, validação, LIMIT
-├── web.py             # Dashboard web local (extra [web])\n├── web.py             # Dashboard web local (extra [web])\n├── shell.py           # REPL
+├── web.py             # Dashboard web local (extra [web])
+├── web.py             # Dashboard web local (extra [web])
+├── shell.py           # REPL
 ├── cli.py             # comandos Typer
 ├── sqlutil.py         # quote_identifier, sanitize_table_name, strip_literals
 └── importers/
